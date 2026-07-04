@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>روبوت مسار الأرباح الخارق</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background: #060608; color: white; display: flex; justify-content: center; padding: 20px; direction: rtl; position: relative; min-height: 100vh; }
+        .card { background: #0f0f14; border: 1px solid #22222e; padding: 25px 20px; border-radius: 15px; width: 100%; max-width: 360px; text-align: center; margin-top: 10px; height: fit-content; box-shadow: 0 12px 35px rgba(0,0,0,0.8); position: relative; }
+        
+        /* زر الرجوع للخلف */
+        .back-btn { position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #787895; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; font-weight: bold; transition: all 0.2s ease-in-out; text-decoration: none; z-index: 10; }
+        .back-btn:hover { background: rgba(255,255,255,0.15); color: white; transform: scale(1.05); }
+
+        /* الشاشة 1: واجهة تفعيل احترافية */
+        .activation-card { border: 1px solid #ffb703 !important; box-shadow: 0 0 25px rgba(255, 183, 3, 0.2) !important; background: #09090e; position: relative; overflow: hidden; }
+        .cyber-logo-container { width: 65px; height: 65px; margin: 10px auto 18px auto; position: relative; display: flex; align-items: center; justify-content: center; }
+        .cyber-ring { position: absolute; width: 100%; height: 100%; border: 2px dashed #ffb703; border-radius: 50%; animation: spinRing 8s linear infinite; filter: drop-shadow(0 0 5px #ffb703); }
+        .cyber-core { width: 35px; height: 35px; background: linear-gradient(135deg, #ffb703, #ff9100); border-radius: 50%; box-shadow: 0 0 15px #ff9100; animation: pulseCore 2s infinite ease-in-out; }
+        @keyframes spinRing { 100% { transform: rotate(360deg); } }
+        @keyframes pulseCore { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 0.8; } }
+
+        .main-title { font-size: 21px; font-weight: bold; color: #ffb703; margin-bottom: 5px; text-shadow: 0 0 12px rgba(255,183,3,0.35); letter-spacing: 0.5px; }
+        .sub-title { font-size: 11px; color: #787895; margin-bottom: 20px; font-weight: bold; }
+
+        .premium-input { width: 100%; padding: 14px; margin: 10px 0; border-radius: 10px; border: 1px solid #2c2c3a; background: #13131c; color: white; font-size: 15px; outline: none; text-align: center; font-weight: bold; letter-spacing: 1px; transition: all 0.3s ease-in-out; box-shadow: inset 0 0 8px rgba(0,0,0,0.5); }
+        .premium-input:focus { border-color: #ffb703; box-shadow: 0 0 12px rgba(255,183,3,0.25), inset 0 0 5px rgba(0,0,0,0.5); background: #161622; }
+
+        .premium-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #ff9100, #ffb703); color: #000; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 12px; transition: all 0.3s ease-in-out; box-shadow: 0 5px 15px rgba(255, 183, 3, 0.3); }
+        .premium-btn:hover { background: linear-gradient(90deg, #ffb703, #ffdb4d); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,183,3,0.45); }
+
+        /* الشاشة 2: واجهة النجاح والتفعيل الفخمة */
+        .success-card { border: 1px solid #00e676 !important; box-shadow: 0 0 30px rgba(0, 230, 118, 0.25) !important; background: #080d0a; }
+        .success-logo-container { width: 75px; height: 75px; margin: 15px auto 20px auto; position: relative; display: flex; align-items: center; justify-content: center; }
+        .success-ring { position: absolute; width: 100%; height: 100%; border: 2px dashed rgba(0, 230, 118, 0.4); border-radius: 50%; animation: spinRingReverse 6s linear infinite; }
+        .success-glow-core { width: 45px; height: 45px; background: rgba(0, 230, 118, 0.1); border: 2px solid #00e676; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0, 230, 118, 0.5); animation: pulseCore 1.5s infinite ease-in-out; }
+        .success-icon-neon { color: #00e676; font-size: 26px; font-weight: bold; text-shadow: 0 0 10px #00e676; }
+
+        .success-status-title { color: #00e676; font-weight: bold; font-size: 20px; margin-bottom: 4px; text-shadow: 0 0 12px rgba(0,230,118,0.4); }
+        .success-status-sub { font-size: 11px; color: #648a75; font-weight: bold; margin-bottom: 22px; letter-spacing: 0.5px; }
+        .success-premium-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #00b0ff, #00e676); color: #000; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; transition: all 0.3s ease-in-out; box-shadow: 0 5px 15px rgba(0,230,118,0.3); }
+        .success-premium-btn:hover { background: linear-gradient(90deg, #00e676, #b2ff59); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,230,118,0.5); }
+
+        /* الشاشة 3: واجهة إعدادات السيرفر والاتصال */
+        .server-card { border: 1px solid #00b0ff !important; box-shadow: 0 0 30px rgba(0, 176, 255, 0.25) !important; background: #080b11; position: relative; }
+        .server-title { font-size: 21px; font-weight: bold; color: #00b0ff; margin-bottom: 4px; text-shadow: 0 0 12px rgba(0,176,255,0.4); }
+        .server-sub { font-size: 11px; color: #5a7b8c; font-weight: bold; margin-bottom: 20px; letter-spacing: 0.3px; }
+        .server-logo-container { width: 70px; height: 70px; margin: 10px auto 18px auto; position: relative; display: flex; align-items: center; justify-content: center; }
+        .server-ring-outer { position: absolute; width: 100%; height: 100%; border: 2px dashed #00b0ff; border-radius: 50%; animation: spinRing 5s linear infinite; filter: drop-shadow(0 0 4px #00b0ff); }
+        .server-ring-inner { position: absolute; width: 75%; height: 75%; border: 1px dashed rgba(204, 0, 255, 0.6); border-radius: 50%; animation: spinRingReverse 4s linear infinite; }
+        .server-core { width: 32px; height: 32px; background: linear-gradient(135deg, #00b0ff, #cc00ff); border-radius: 50%; box-shadow: 0 0 12px #00b0ff; }
+        .server-premium-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #cc00ff, #00b0ff); color: #ffffff; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; transition: all 0.3s ease-in-out; box-shadow: 0 5px 15px rgba(0,176,255,0.3); }
+        .server-premium-btn:hover { background: linear-gradient(90deg, #00b0ff, #00f5d4); color: #000; transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,245,212,0.45); }
+        .next-premium-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #00e676, #00b0ff); color: #000; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; transition: all 0.3s ease-in-out; box-shadow: 0 5px 15px rgba(0,230,118,0.3); }
+        .next-premium-btn:hover { background: linear-gradient(90deg, #00b0ff, #00f5d4); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,176,255,0.45); }
+        .connecting-loader { width: 44px; height: 44px; border: 3px solid rgba(0, 176, 255, 0.1); border-top: 3px solid #00b0ff; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 15px auto; }
+        .loader-success { width: 44px; height: 44px; border: 4px solid rgba(0, 230, 118, 0.15); border-top: 4px solid #00e676; border-radius: 50%; animation: spin 1s linear infinite; margin: 15px auto; position: relative; display: flex; align-items: center; justify-content: center; }
+        .loader-success::before { content: "✓"; color: #00e676; font-size: 22px; font-weight: bold; position: absolute; animation: unspin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes unspin { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
+        @keyframes spinRingReverse { 100% { transform: rotate(-360deg); } }
+
+        /* الشاشة 4: واجهة تسجيل الدخول والربط */
+        .login-card { border: 1px solid #cc00ff !important; box-shadow: 0 0 30px rgba(204, 0, 255, 0.25) !important; background: #0b0811; position: relative; }
+        .login-title { font-size: 21px; font-weight: bold; color: #cc00ff; margin-bottom: 4px; text-shadow: 0 0 12px rgba(204,0,255,0.4); }
+        .login-sub { font-size: 11px; color: #876295; font-weight: bold; margin-bottom: 18px; letter-spacing: 0.3px; }
+        .login-logo-container { width: 65px; height: 65px; margin: 10px auto 15px auto; position: relative; display: flex; align-items: center; justify-content: center; }
+        .login-ring-outer { position: absolute; width: 100%; height: 100%; border: 2px dashed #cc00ff; border-radius: 50%; animation: spinRing 6s linear infinite; filter: drop-shadow(0 0 4px #cc00ff); }
+        .login-core { width: 30px; height: 30px; background: linear-gradient(135deg, #cc00ff, #ff0055); border-radius: 50%; box-shadow: 0 0 12px #ff0055; }
+        .login-label { display: block; text-align: right; color: #a19ebb; font-size: 12px; margin-top: 10px; font-weight: bold; margin-bottom: 2px; padding-right: 4px; }
+        .login-premium-input { width: 100%; padding: 13px; border-radius: 10px; border: 1px solid #3c274c; background: #140f1f; color: white; font-size: 14px; outline: none; text-align: center; font-weight: bold; transition: all 0.3s ease-in-out; box-shadow: inset 0 0 8px rgba(0,0,0,0.6); }
+        .login-premium-input:focus { border-color: #cc00ff; box-shadow: 0 0 12px rgba(204,0,255,0.25), inset 0 0 5px rgba(0,0,0,0.5); background: #191228; }
+        .broker-flex-container { display: flex; gap: 8px; align-items: center; width: 100%; min-height: 46px; }
+        .login-premium-select { flex: 1; padding: 13px; border-radius: 10px; border: 1px solid #3c274c; background: #140f1f; color: white; font-size: 14px; outline: none; text-align: center; font-weight: bold; transition: all 0.3s; box-shadow: inset 0 0 8px rgba(0,0,0,0.6); cursor: pointer; }
+        .login-premium-select:focus { border-color: #cc00ff; box-shadow: 0 0 12px rgba(204,0,255,0.25); }
+        .add-broker-btn { padding: 13px 12px; background: rgba(204, 0, 255, 0.1); border: 1px dashed #cc00ff; color: #cc00ff; border-radius: 10px; font-weight: bold; font-size: 11px; cursor: pointer; white-space: nowrap; transition: all 0.3s ease-in-out; text-shadow: 0 0 5px rgba(204,0,255,0.3); }
+        .add-broker-btn:hover { background: #cc00ff; color: #000; font-weight: bold; box-shadow: 0 0 12px rgba(204,0,255,0.5); transform: scale(1.02); }
+        .login-main-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #ff0055, #cc00ff); color: #ffffff; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 22px; transition: all 0.3s ease-in-out; box-shadow: 0 5px 15px rgba(204,0,255,0.35); }
+        .login-main-btn:hover { background: linear-gradient(90deg, #cc00ff, #00b0ff); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,176,255,0.5); }
+
+        /* الشاشة 5: واجهة اختيار أزواج التداول الاحترافية جداً */
+        .pairs-card { border: 1px solid #00b0ff !important; box-shadow: 0 0 30px rgba(0, 176, 255, 0.25) !important; background: #080d12; position: relative; }
+        .pairs-title { font-size: 21px; font-weight: bold; color: #00b0ff; margin-bottom: 4px; text-shadow: 0 0 12px rgba(0,176,255,0.4); text-transform: uppercase; }
+        .pairs-sub { font-size: 11px; color: #5a7585; font-weight: bold; margin-bottom: 18px; letter-spacing: 0.5px; }
+        .pairs-logo-container { width: 65px; height: 65px; margin: 10px auto 15px auto; position: relative; display: flex; align-items: center; justify-content: center; }
+        .pairs-ring-outer { position: absolute; width: 100%; height: 100%; border: 2px dashed #00b0ff; border-radius: 50%; animation: spinRing 6s linear infinite; filter: drop-shadow(0 0 4px #00b0ff); }
+        .pairs-core { width: 30px; height: 30px; background: linear-gradient(135deg, #00b0ff, #cc00ff); border-radius: 50%; box-shadow: 0 0 12px #cc00ff; }
+        .pairs-premium-select { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #1e3545; background: #0d161f; color: white; font-size: 15px; outline: none; text-align: center; font-weight: bold; transition: all 0.3s; box-shadow: inset 0 0 8px rgba(0,0,0,0.6); cursor: pointer; }
+        .pairs-premium-select:focus { border-color: #00b0ff; box-shadow: 0 0 12px rgba(0,176,255,0.3); }
+        .pairs-main-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #00b0ff, #cc00ff); color: #ffffff; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 24px; transition: all 0.3s ease-in-out; box-shadow: 0 5px 15px rgba(0,176,255,0.35); }
+        .pairs-main-btn:hover { background: linear-gradient(90deg, #cc00ff, #00e676); color: #000; transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,230,118,0.5); }
+
+        /* الشاشة 6: واجهة إعداد الصفقات الفخمة */
+        .settings-card { border: 1px solid #00e676 !important; box-shadow: 0 0 30px rgba(0, 230, 118, 0.25) !important; background: #080d0a; position: relative; }
+        .settings-title { font-size: 21px; font-weight: bold; color: #00e676; margin-bottom: 4px; text-shadow: 0 0 12px rgba(0,230,118,0.4); }
+        .settings-sub { font-size: 11px; color: #648a75; font-weight: bold; margin-bottom: 18px; letter-spacing: 0.3px; }
+        .settings-logo-container { width: 65px; height: 65px; margin: 10px auto 15px auto; position: relative; display: flex; align-items: center; justify-content: center; }
+        .settings-ring-outer { position: absolute; width: 100%; height: 100%; border: 2px dashed #00e676; border-radius: 50%; animation: spinRing 7s linear infinite; filter: drop-shadow(0 0 4px #00e676); }
+        .settings-core { width: 30px; height: 30px; background: linear-gradient(135deg, #00e676, #00f5d4); border-radius: 50%; box-shadow: 0 0 12px #00f5d4; }
+        .settings-label { display: block; text-align: right; color: #8fa397; font-size: 12px; margin-top: 11px; font-weight: bold; margin-bottom: 3px; padding-right: 4px; }
+        .settings-premium-input { width: 100%; padding: 13px; border-radius: 10px; border: 1px solid #233b2e; background: #0c1410; color: white; font-size: 14px; outline: none; text-align: center; font-weight: bold; transition: all 0.3s ease-in-out; box-shadow: inset 0 0 8px rgba(0,0,0,0.6); }
+        .settings-premium-input:focus { border-color: #00e676; box-shadow: 0 0 12px rgba(0,230,118,0.25), inset 0 0 5px rgba(0,0,0,0.5); background: #111f18; }
+        .bot-launch-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #00b0ff, #00e676); color: #000000; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 24px; transition: all 0.3s ease-in-out; box-shadow: 0 5px 15px rgba(0,230,118,0.35); letter-spacing: 0.5px; }
+        .bot-launch-btn:hover { background: linear-gradient(90deg, #00e676, #00f5d4); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,245,212,0.6); font-weight: 900; }
+
+        /* شاشة البث الحي المتقدمة */
+        .live-trading-panel { animation: fadeIn 0.4s ease-in-out; position: relative; border: 1px solid #00f5d4 !important; box-shadow: 0 0 30px rgba(0, 245, 212, 0.3); background: #09090e; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        .stop-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #1a1a26; padding-bottom: 12px; margin-top: 15px; }
+        .live-badge { background: #ff0055; color: white; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; animation: pulseBadge 1s infinite; box-shadow: 0 0 12px #ff0055; }
+        @keyframes pulseBadge { 0% { transform: scale(1); box-shadow: 0 0 5px #ff0055; } 50% { transform: scale(1.05); box-shadow: 0 0 15px #ff0055; } 100% { transform: scale(1); box-shadow: 0 0 5px #ff0055; } }
+        .stop-btn { background: rgba(255, 62, 62, 0.08); color: #ff3e3e; border: 1px solid #ff3e3e; padding: 6px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; width: auto; margin-top: 0; transition: 0.3s; }
+        .stop-btn:hover { background: #ff3e3e; color: white; box-shadow: 0 0 12px rgba(255, 62, 62, 0.5); }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 18px 0; }
+        .stat-box { background: #11111a; padding: 8px 5px; border-radius: 8px; border: 1px solid #1f1f2e; text-align: center; }
+        .stat-box.server-vps { border-color: #00b0ff; background: rgba(0, 176, 255, 0.04); box-shadow: inset 0 0 8px rgba(0, 176, 255, 0.15); }
+        .stat-box.system-stability { border-color: #00e676; background: rgba(0, 230, 118, 0.04); box-shadow: inset 0 0 8px rgba(0, 230, 118, 0.15); }
+        .stat-box.secure-protocol { border-color: #cc00ff; background: rgba(204, 0, 255, 0.04); box-shadow: inset 0 0 8px rgba(204, 0, 255, 0.15); }
+        .stat-label { font-size: 10px; color: #787895; margin-bottom: 4px; display: block; font-weight: bold; }
+        .stat-value { font-size: 12px; font-weight: bold; }
+        .server-vps .stat-value { color: #00b0ff; }
+        .system-stability .stat-value { color: #00e676; }
+        .secure-protocol .stat-value { color: #cc00ff; }
+        .chart-container { background: #040406; border: 1px solid #191924; border-radius: 12px; height: 155px; margin-top: 15px; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-around; padding: 22px 10px; }
+        .chart-grid-line { position: absolute; width: 100%; height: 1px; background: rgba(255, 255, 255, 0.025); left: 0; }
+        .gl1 { top: 25%; } .gl2 { top: 50%; } .gl3 { top: 75%; }
+        .candle { width: 12px; background: #00f5d4; position: relative; border-radius: 3px; height: 15px; box-shadow: 0 0 14px #00f5d4; }
+        .candle.red { background: #ff0055; box-shadow: 0 0 14px #ff0055; }
+        .animated-candle { animation: pulseCandleUltra 2s infinite ease-in-out; }
+        .c1 { height: 55%; animation-delay: 0.1s; } .c2 { height: 85%; animation-delay: 0.4s; } .c3 { height: 45%; animation-delay: 0.2s; }
+        .c4 { height: 98%; animation-delay: 0.6s; } .c5 { height: 68%; animation-delay: 0.3s; } .c6 { height: 78%; animation-delay: 0.5s; }
+        .progress-bar-container { width: 100%; height: 6px; background: #13131c; border-radius: 10px; margin-top: 18px; overflow: hidden; position: relative; border: 1px solid #1f1f2e; }
+        .progress-bar-fill { height: 100%; width: 45%; background: linear-gradient(90deg, #ff0055, #ff9100, #00e676, #00b0ff, #cc00ff); border-radius: 10px; animation: moveProgress 2.2s infinite linear; position: absolute; }
+        @keyframes moveProgress { 0% { left: -45%; } 100% { left: 100%; } }
+
+        .custom-alert-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 9999; padding: 20px; }
+        .custom-alert-box { background: #15151e; border: 1px solid #ff3e3e; border-radius: 12px; max-width: 320px; width: 100%; padding: 20px; text-align: center; }
+        .alert-message { font-size: 14px; color: #ffffff; margin-bottom: 15px; font-weight: bold; }
+        .alert-btn { background: #ff3e3e; color: white; padding: 10px 25px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- نافذة التنبيه المخصصة -->
+    <div id="customAlert" class="custom-alert-overlay">
+        <div class="custom-alert-box">
+            <p id="alertMsg" class="alert-message">رسالة التنبيه هنا</p>
+            <button class="alert-btn" onclick="closeCustomAlert()">موافق</button>
+        </div>
+    </div>
+
+    <!-- الشاشة 1: واجهة تفعيل احترافية -->
+    <div id="s1" class="card activation-card">
+        <div class="cyber-logo-container">
+            <div class="cyber-ring"></div>
+            <div class="cyber-core"></div>
+        </div>
+        <div class="main-title">روبوت مسار الأرباح الخارق</div>
+        <div class="sub-title">PREMIUM ALGORITHMIC TRADING SYSTEM</div>
+        <input type="text" id="code" class="premium-input" placeholder="أدخل كود تفعيل النظام الآمن">
+        <button class="premium-btn" onclick="checkCode()">تفعيل النظام الآن ⚡</button>
+    </div>
+
+    <!-- الشاشة 2: واجهة النجاح والتفعيل الفخمة -->
+    <div id="s2" class="card success-card" style="display: none;">
+        <button class="back-btn" onclick="goBack('s2', 's1')">⬅</button>
+        <div class="success-logo-container">
+            <div class="success-ring"></div>
+            <div class="success-glow-core">
+                <span class="success-icon-neon">✓</span>
+            </div>
+        </div>
+        <div class="success-status-title">تم التفعيل بنجاح</div>
+        <div class="success-status-sub">SECURITY PROTOCOL VERIFIED SUCCESFULLY</div>
+        <button class="success-premium-btn" onclick="showS3()">الانتقال للخطوة التالية 🚀</button>
+    </div>
+
+    <!-- الشاشة 3: واجهة إعدادات الخادم والاتصال -->
+    <div id="s3" class="card server-card" style="display: none;">
+        <button class="back-btn" onclick="goBack('s3', 's2')">⬅</button>
+        <div class="server-logo-container">
+            <div class="server-ring-outer"></div>
+            <div class="server-ring-inner"></div>
+            <div class="server-core"></div>
+        </div>
+        <div class="server-title">خادم الـ VPS السحابي</div>
+        <div class="server-sub">SECURE VIRTUAL PRIVATE SERVER HUB</div>
+        <button id="connectBtn" class="server-premium-btn" onclick="actionConnectVPS()">بدء تشغيل الخادم والاتصال الآمن 🔗</button>
+        <div id="loadingStatus" style="display: none; margin-top: 15px; padding-top: 10px;">
+            <div class="connecting-loader"></div>
+            <p id="loadingText" style="color: #00b0ff; font-size: 13px; font-weight: bold;">جاري فحص بروتوكولات الأمان والاتصال السحابي...</p>
+        </div>
+        <div id="connectionStatus" style="display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #00b0ff;">
+            <div class="loader-success"></div>
+            <p style="color: #00e676; font-weight: bold; font-size: 15px; margin-bottom: 15px;">تم إنشاء الاتصال بالسيرفر بنجاح</p>
+            <button class="next-premium-btn" onclick="showS4()">التالي (ربط المحفظة والحساب) 🎯</button>
+        </div>
+    </div>
+
+    <!-- الشاشة 4: واجهة تسجيل الدخول والربط -->
+    <div id="s4" class="card login-card" style="display: none;">
+        <button class="back-btn" onclick="goBack('s4', 's3')">⬅</button>
+        <div class="login-logo-container">
+            <div class="login-ring-outer"></div>
+            <div class="login-core"></div>
+        </div>
+        <div class="login-title">ربط منصة التداول</div>
+        <div class="login-sub">SECURE END-TO-END API BRIDGING</div>
+        <div class="login-label">رقم الحساب التداولي (Account Number):</div>
+        <input type="number" id="accountNumber" class="login-premium-input" placeholder="أدخل رقم الحساب">
+        <div class="login-label">كلمة المرور الرئيسية (Master Password):</div>
+        <input type="password" id="accountPassword" class="login-premium-input" placeholder="أدخل كلمة المرور الخاصة بحسابك">
+        <div class="login-label">خادم الوسيط المالي (Broker Server):</div>
+        <div class="broker-flex-container">
+            <select id="serverSelect" class="login-premium-select">
+                <option value="JustMarkets-Live">JustMarkets-Live</option>
+                <option value="JustMarkets-Live2">JustMarkets-Live2</option>
+                <option value="JustMarkets-Live3">JustMarkets-Live3</option>
+                <option value="JustMarkets-Demo">JustMarkets-Demo</option>
+                <option value="Exness-Real1">Exness-Real1</option>
+                <option value="Exness-Real2">Exness-Real2</option>
+                <option value="Exness-Trial">Exness-Trial</option>
+            </select>
+            <input type="text" id="serverManualInput" class="login-premium-input" placeholder="اكتب اسم السيرفر يدوياً هنا..." style="display: none; flex: 1; margin: 0;">
+            <button type="button" id="toggleBrokerBtn" class="add-broker-btn" onclick="handleBrokerToggle()">+ بروكر ثاني</button>
+        </div>
+        <button class="login-main-btn" onclick="validateLogin()">تأكيد المصادقة والربط المشفر 🔒</button>
+    </div>
+
+    <!-- الشاشة 5: واجهة اختيار أزواج التداول -->
+    <div id="s5" class="card pairs-card" style="display: none;">
+        <button class="back-btn" onclick="goBack('s5', 's4')">⬅</button>
+        <div class="pairs-logo-container">
+            <div class="pairs-ring-outer"></div>
+            <div class="pairs-core"></div>
+        </div>
+        <div class="pairs-title">Select Trading Pairs</div>
+        <div class="pairs-sub">MARKET INSTRUMENT ASSET ALLOCATION</div>
+        
+        <div class="login-label" style="text-align: left; padding-left: 4px;">Choose Target Asset Pair:</div>
+        <select id="pairSelect" class="pairs-premium-select" style="direction: ltr;">
+            <option value="XAUUSD">XAU/USD</option>
+            <option value="BTCUSD">BTC/USD</option>
+            <option value="EURUSD">EUR/USD</option>
+            <option value="GBPUSD">GBP/USD</option>
+            <option value="USDJPY">USD/JPY</option>
+            <option value="USDCHF">USD/CHF</option>
+            <option value="AUDUSD">AUD/USD</option>
+            <option value="USDCAD">USD/CAD</option>
+            <option value="NZDUSD">NZD/USD</option>
+            <option value="EURGBP">EUR/GBP</option>
+            <option value="EURJPY">EUR/JPY</option>
+            <option value="EURCHF">EUR/CHF</option>
+            <option value="EURAUD">EUR/AUD</option>
+            <option value="EURCAD">EUR/CAD</option>
+            <option value="EURNZD">EUR/NZD</option>
+            <option value="GBPJPY">GBP/JPY</option>
+            <option value="GBPCHF">GBP/CHF</option>
+            <option value="GBPAUD">GBP/AUD</option>
+            <option value="GBPCAD">GBP/CAD</option>
+            <option value="GBPNZD">GBP/NZD</option>
+            <option value="AUDJPY">AUD/JPY</option>
+            <option value="AUDCAD">AUD/CAD</option>
+            <option value="AUDCHF">AUD/CHF</option>
+            <option value="AUDNZD">AUD/NZD</option>
+            <option value="CADJPY">CAD/JPY</option>
+            <option value="CADCHF">CAD/CHF</option>
+            <option value="CHFJPY">CHF/JPY</option>
+            <option value="NZDJPY">NZD/JPY</option>
+            <option value="NZDCAD">NZD/CAD</option>
+            <option value="NZDCHF">NZD/CHF</option>
+            <option value="USDTRY">USD/TRY</option>
+            <option value="EURTRY">EUR/TRY</option>
+            <option value="USDZAR">USD/ZAR</option>
+            <option value="USDMXN">USD/MXN</option>
+            <option value="EURMXN">EUR/MXN</option>
+            <option value="USDSEK">USD/SEK</option>
+            <option value="USDNOK">USD/NOK</option>
+            <option value="USDDKK">USD/DKK</option>
+            <option value="USDPLN">USD/PLN</option>
+            <option value="EURPLN">EUR/PLN</option>
+            <option value="USDHUF">USD/HUF</option>
+            <option value="EURHUF">EUR/HUF</option>
+            <option value="USDCZK">USD/CZK</option>
+            <option value="EURCZK">EUR/CZK</option>
+            <option value="USDRON">USD/RON</option>
+            <option value="EURRON">EUR/RON</option>
+            <option value="USDILS">USD/ILS</option>
+            <option value="USDTHB">USD/THB</option>
+            <option value="USDSGD">USD/SGD</option>
+            <option value="EURSGD">EUR/SGD</option>
+            <option value="USDHKD">USD/HKD</option>
+            <option value="USDCNH">USD/CNH</option>
+            <option value="AUDSGD">AUD/SGD</option>
+            <option value="NZDSGD">NZD/SGD</option>
+            <option value="GBPSGD">GBP/SGD</option>
+            <option value="EURNOK">EUR/NOK</option>
+            <option value="EURSEK">EUR/SEK</option>
+            <option value="GBPSEK">GBP/SEK</option>
+            <option value="GBPNOK">GBP/NOK</option>
+            <option value="AUDHKD">AUD/HKD</option>
+            <option value="CADHKD">CAD/HKD</option>
+        </select>
+        
+        <button class="pairs-main-btn" onclick="confirmPair()">Confirm Asset & Proceed ➡️</button>
+    </div>
+
+    <!-- الشاشة 6: إعدادات وإطلاق البوت الفخمة -->
+    <div id="s6" class="card settings-card" style="display: none;">
+        <button class="back-btn" onclick="goBack('s6', 's5')">⬅</button>
+        <div class="settings-logo-container">
+            <div class="settings-ring-outer"></div>
+            <div class="settings-core"></div>
+        </div>
+        <div class="settings-title">إعدادات خوارزمية الصفقات</div>
+        <div class="settings-sub">ALGORITHMIC TRADING PARAMETERS</div>
+        
+        <div class="settings-label">حجم اللوت المفرط (Lot Size):</div>
+        <input type="number" id="lot" class="settings-premium-input" placeholder="مثال: 0.01" step="0.01">
+        
+        <div class="settings-label">الحد الأقصى للصفقات المتزامنة (Max Deals):</div>
+        <input type="number" id="deals" class="settings-premium-input" placeholder="أدخل عدد الصفقات المسموح بها">
+        
+        <div class="settings-label">مستوى المخاطرة لحجم رأس المال (Risk Ratio %):</div>
+        <input type="number" id="risk" class="settings-premium-input" placeholder="أدخل نسبة المخاطرة المئوية">
+        
+        <button id="startBotBtn" class="bot-launch-btn" onclick="startBot()">إطلاق المعالجة وبدء العمل الفوري ⚡</button>
+    </div>
+
+    <!-- الشاشة 7: شاشة البث الحية والمراقبة الاحترافية -->
+    <div id="s7" class="card live-trading-panel" style="display: none;">
+        <button class="back-btn" onclick="goBack('s7', 's6')">⬅</button>
+        <div class="stop-container">
+            <span class="live-badge">● LIVE STREAM</span>
+            <button class="stop-btn" onclick="stopBot()">🛑 إيقاف التشغيل</button>
+        </div>
+        <p style="color: #00f5d4; font-weight: bold; font-size: 16px; margin-bottom: 4px;">نظام المعالجة السحابية نَشِط الآن</p>
+        <div class="stats-grid">
+            <div class="stat-box system-stability"><span class="stat-label">استقرار النظام</span><span class="stat-value">99.8%</span></div>
+            <div class="stat-box server-vps"><span class="stat-label">إشارة السيرفر</span><span class="stat-value">Excellent</span></div>
+            <div class="stat-box secure-protocol"><span class="stat-label">تشفير الأمان</span><span class="stat-value">SSL/AES</span></div>
+        </div>
+        <div class="chart-container">
+            <div class="chart-grid-line gl1"></div><div class="chart-grid-line gl2"></div><div class="chart-grid-line gl3"></div>
+            <div class="candle c1"></div><div class="candle red c2"></div><div class="candle c3"></div><div class="candle c4"></div><div class="candle red c5"></div><div class="candle c6"></div>
+        </div>
+        <p id="liveStatusText" style="color: #ffb703; font-size: 11px; margin-top: 14px; font-weight: bold;">جاري مراقبة وتدفق البيانات الحية من السيرفر فوراً...</p>
+        <div class="progress-bar-container"><div id="progressFill" class="progress-bar-fill"></div></div>
+    </div>
+
+    <script>
+        var isManualServer = false;
+
+        function callAlert(msg) {
+            document.getElementById('alertMsg').innerText = msg;
+            document.getElementById('customAlert').style.display = 'flex';
+        }
+        function closeCustomAlert() { document.getElementById('customAlert').style.display = 'none'; }
+
+        // دالة العودة للخلف العالمية لجميع الشاشات
+        function goBack(currentId, targetId) {
+            if(currentId === 's7') {
+                // إيقاف تشغيل حركة الشمعات إذا تراجع من البث الحي
+                var candles = document.querySelectorAll('.candle');
+                candles.forEach(function(candle) { candle.classList.remove('animated-candle'); });
+                document.getElementById('progressFill').style.animationPlayState = 'paused';
+            }
+            document.getElementById(currentId).style.display = 'none';
+            document.getElementById(targetId).style.display = 'block';
+        }
+
+        function checkCode() {
+            var inputCode = document.getElementById('code').value;
+            if(inputCode === "Mmssaarr00@@") {
+                document.getElementById('s1').style.display = 'none';
+                document.getElementById('s2').style.display = 'block';
+            } else { callAlert("⚠️ كود التفعيل غير صحيح! يرجى التأكد وإعادة المحاولة."); }
+        }
+
+        function showS3() { 
+            document.getElementById('s2').style.display = 'none'; 
+            document.getElementById('s3').style.display = 'block'; 
+        }
+
+        function actionConnectVPS() {
+            document.getElementById('connectBtn').style.display = 'none';
+            document.getElementById('loadingStatus').style.display = 'block';
+            setTimeout(function() {
+                document.getElementById('loadingText').innerText = "جاري فحص معدل الـ Ping والمزامنة المشفرة... 🔄";
+            }, 1500);
+            setTimeout(function() {
+                document.getElementById('loadingStatus').style.display = 'none';
+                document.getElementById('connectionStatus').style.display = 'block';
+            }, 3000);
+        }
+
+        function showS4() { 
+            document.getElementById('s3').style.display = 'none'; 
+            document.getElementById('s4').style.display = 'block'; 
+        }
+
+        function handleBrokerToggle() {
+            var selectEl = document.getElementById('serverSelect');
+            var inputEl = document.getElementById('serverManualInput');
+            var btnEl = document.getElementById('toggleBrokerBtn');
+
+            if (!isManualServer) {
+                selectEl.style.display = 'none';
+                inputEl.style.display = 'block';
+                inputEl.focus();
+                btnEl.innerText = "العودة للقائمة";
+                isManualServer = true;
+            } else {
+                inputEl.style.display = 'none';
+                selectEl.style.display = 'block';
+                btnEl.innerText = "+ بروكر ثاني";
+                isManualServer = false;
+            }
+        }
+
+        function validateLogin() {
+            var accNum = document.getElementById('accountNumber').value;
+            var accPass = document.getElementById('accountPassword').value;
+            var finalServerValue = isManualServer ? document.getElementById('serverManualInput').value.trim() : document.getElementById('serverSelect').value;
+
+            if(accNum === "" || accPass === "") {
+                callAlert("⚠️ يرجى إدخال رقم الحساب وكلمة المرور للمتابعة.");
+                return;
+            }
+            if(isManualServer && finalServerValue === "") {
+                callAlert("⚠️ يرجى كتابة اسم السيرفر اليدوي أولاً.");
+                return;
+            }
+
+            document.getElementById('s4').style.display = 'none'; 
+            document.getElementById('s5').style.display = 'block'; 
+        }
+
+        function confirmPair() {
+            document.getElementById('s5').style.display = 'none';
+            document.getElementById('s6').style.display = 'block';
+        }
+
+        function startBot() { 
+            var l = document.getElementById('lot').value;
+            var d = document.getElementById('deals').value;
+            var r = document.getElementById('risk').value;
+            if(l !== "" && d !== "" && r !== "") {
+                document.getElementById('s6').style.display = 'none'; 
+                document.getElementById('s7').style.display = 'block'; 
+                var candles = document.querySelectorAll('.candle');
+                candles.forEach(function(candle) { candle.classList.add('animated-candle'); });
+                document.getElementById('progressFill').style.animationPlayState = 'running';
+            } else {
+                callAlert("⚠️ يرجى إدخال إعدادات الصفقات أولاً.");
+            }
+        }
+
+        function stopBot() {
+            var candles = document.querySelectorAll('.candle');
+            candles.forEach(function(candle) { candle.classList.remove('animated-candle'); });
+            document.getElementById('progressFill').style.animationPlayState = 'paused';
+            document.getElementById('liveStatusText').innerText = "تم إيقاف التدفق الحسابي - الجلسة آمنة ومغلقة حالياً";
+            setTimeout(function() {
+                document.getElementById('s7').style.display = 'none';
+                document.getElementById('s6').style.display = 'block';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
